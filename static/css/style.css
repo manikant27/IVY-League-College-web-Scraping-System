@@ -1,0 +1,180 @@
+body {
+    background-color: #f4f6f8;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+.navbar-brand {
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
+}
+
+.navbar .nav-link {
+    font-size: 0.9rem;
+    padding: 0.5rem 0.8rem;
+    border-radius: 6px;
+    transition: background 0.2s;
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link.active {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+
+.page-header {
+    border-left: 4px solid #ffc107;
+}
+
+
+.stat-card {
+    border-radius: 12px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12) !important;
+}
+
+.stat-icon {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.stat-number {
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    margin-top: 2px;
+}
+
+
+.university-card {
+    border-radius: 12px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.university-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
+}
+
+.university-card .card-header {
+    border-radius: 12px 12px 0 0 !important;
+}
+
+.university-card .card-footer {
+    border-radius: 0 0 12px 12px !important;
+}
+
+
+.opp-title {
+    color: #1a1a2e !important;
+    font-size: 0.95rem;
+}
+
+.opp-title:hover {
+    color: #0d6efd !important;
+    text-decoration: underline !important;
+}
+
+
+.category-badge {
+    font-size: 0.72rem;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+}
+
+.cat-internship  { background-color: #0d6efd; color: #fff; }
+.cat-scholarship { background-color: #198754; color: #fff; }
+.cat-fellowship  { background-color: #6f42c1; color: #fff; }
+.cat-research    { background-color: #fd7e14; color: #fff; }
+.cat-other       { background-color: #6c757d; color: #fff; }
+
+
+.new-badge {
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0%   { opacity: 1; transform: scale(1); }
+    50%  { opacity: 0.7; transform: scale(1.1); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+
+.table th {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.table td {
+    font-size: 0.88rem;
+    vertical-align: middle;
+}
+
+.table-warning td {
+    background-color: #fff9e6 !important;
+}
+
+
+.card {
+    border-radius: 10px;
+}
+
+.card-header {
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+
+code {
+    background: #f0f0f0;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    color: #c41230;
+}
+
+
+.alert {
+    border-radius: 10px;
+    font-size: 0.9rem;
+}
+
+
+footer {
+    font-size: 0.8rem;
+    letter-spacing: 0.3px;
+}
+
+
+@media (max-width: 576px) {
+    .stat-number {
+        font-size: 1.4rem;
+    }
+
+    .university-card {
+        margin-bottom: 0.5rem;
+    }
+}

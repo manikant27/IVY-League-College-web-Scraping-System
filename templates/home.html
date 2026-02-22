@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+/* ===== Dashboard Style ===== */
+
+.dashboard-card {
+    border-radius: 18px;
+    background: rgba(255,255,255,0.8);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+}
+
+.stat-box {
+    padding: 20px;
+}
+
+.stat-number {
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.glass-header {
+    background: linear-gradient(135deg, #3b52c9, #14b8a6);
+    color: white;
+    border-radius: 16px 16px 0 0;
+    padding: 14px 20px;
+}
+
+.section-card {
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.table-modern thead {
+    background: #0f766e;
+    color: white;
+}
+
+.table-modern tbody tr:hover {
+    background-color: #f0fdfa;
+}
+
+.badge-soft {
+    padding: 6px 10px;
+    border-radius: 50px;
+}
+
+.category-pill {
+    background: #e0f2f1;
+    color: #0f766e;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 50px;
+    font-size: 12px;
+}
+
+.log-badge-success { background: #dcfce7; color: #15803d; }
+.log-badge-failed { background: #fee2e2; color: #b91c1c; }
+.log-badge-other { background: #e5e7eb; color: #374151; }
+
+
+.university-card {
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.05);
+    transition: 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.university-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+}
+
+</style>
+
+
+<!-- ================= STATISTICS ================= -->
+ {% block page_heading %}Home{% endblock %}
+<div class="row g-4 mb-4">
+
+    <div class="col-md-3 col-sm-6">
+        <div class="dashboard-card stat-box">
+            <div class="text-muted mb-1">Universities</div>
+            <div class="stat-number text-teal">{{ total_unis }}</div>
+        </div>
+    </div>
+
+    <div class="col-md-3 col-sm-6">
+        <div class="dashboard-card stat-box">
+            <div class="text-muted mb-1">Total Opportunities</div>
+            <div class="stat-number text-success">{{ total_opps }}</div>
+        </div>
+    </div>
+
+    <div class="col-md-3 col-sm-6">
+        <div class="dashboard-card stat-box">
+            <div class="text-muted mb-1">New Opportunities</div>
+            <div class="stat-number text-warning">{{ new_opps }}</div>
+        </div>
+    </div>
+
+    <div class="col-md-3 col-sm-6">
+        <div class="dashboard-card stat-box">
+            <div class="text-muted mb-1">Scheduler Status</div>
+            <div class="stat-number">
+                {% if scheduler_info.running %}
+                <span class="text-success">Running</span>
+                {% else %}
+                <span class="text-secondary">Idle</span>
+                {% endif %}
+            </div>
+            <small class="text-muted">
+                {% if scheduler_info.next_run %}
+                    Next: {{ scheduler_info.next_run|slice:":16" }}
+                {% else %}
+                    Awaiting Trigger
+                {% endif %}
+            </small>
+        </div>
+    </div>
+
+</div>
+
+<!-- ================= UNIVERSITIES CARDS ================= -->
+<div class="section-card mb-4 dashboard-card">
+
+    <div class="glass-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-building me-2"></i>Universities Being Monitored</span>
+        <a href="{% url 'universities' %}" class="btn btn-light btn-sm rounded-pill">
+            View All
+        </a>
+    </div>
+
+    <div class="card-body">
+
+        <div class="row g-4">
+
+            {% for uni in universities %}
+            <div class="col-md-6 col-lg-4">
+
+                <div class="university-card p-4 h-100">
+
+                    <!-- University Name -->
+                    <h6 class="fw-bold mb-3">
+                        <i class="bi bi-mortarboard-fill text-primary me-2"></i>
+                        {{ uni.name }}
+                    </h6>
+
+                    <!-- Last Checked -->
+                    <div class="mb-2">
+                        <small class="text-muted d-block">
+                            <i class="bi bi-clock me-1"></i>
+                            Last Checked:
+                        </small>
+
+                        {% if uni.last_checked %}
+                            <small class="fw-semibold">
+                                {{ uni.last_checked|date:"M d, Y H:i" }}
+                            </small>
+                        {% else %}
+                            <span class="badge bg-secondary rounded-pill">
+                                Never Checked
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Opportunities Count -->
+                    <div class="mb-3">
+                        <small class="text-muted d-block">
+                            <i class="bi bi-star me-1"></i>
+                            Opportunities Found
+                        </small>
+                        <span class="badge bg-info rounded-pill px-3 py-2">
+                            {{ uni.opportunity_count }}
+                        </span>
+                    </div>
+
+                    <!-- Action Button -->
+                    <div class="mt-auto">
+                        <a href="{% url 'check_now' uni.pk %}"
+                           class="btn btn-sm btn-outline-primary w-100 rounded-pill">
+                            <i class="bi bi-arrow-repeat me-1"></i>
+                            Check Now
+                        </a>
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% empty %}
+            <div class="col-12">
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-building fs-3 d-block mb-2"></i>
+                    No universities found. Run seed_data.
+                </div>
+            </div>
+            {% endfor %}
+
+        </div>
+
+    </div>
+</div>
+
+
+<!-- ================= BOTTOM SECTION ================= -->
+<div class="row g-4">
+
+    <!-- Recent Opportunities -->
+    <div class="col-lg-7">
+        <div class="dashboard-card section-card h-100">
+            <div class="glass-header d-flex justify-content-between">
+                <span><i class="bi bi-star me-2"></i>Recent Opportunities</span>
+                <a href="{% url 'opportunities' %}" class="btn btn-light btn-sm">View All</a>
+            </div>
+
+            <div class="card-body">
+
+                {% for opp in recent_opps %}
+                <div class="mb-3 pb-3 border-bottom">
+
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            {% if opp.is_new %}
+                                <span class="badge bg-danger">NEW</span>
+                            {% endif %}
+                            <span class="category-pill">
+                                {{ opp.category|capfirst }}
+                            </span>
+                        </div>
+
+                        <a href="{{ opp.link }}" target="_blank"
+                           class="btn btn-sm btn-outline-dark">
+                            Open
+                        </a>
+                    </div>
+
+                    <div class="mt-2">
+                        <a href="{{ opp.link }}" target="_blank"
+                           class="fw-semibold text-decoration-none text-dark">
+                            {{ opp.title|truncatechars:70 }}
+                        </a>
+                    </div>
+
+                    <small class="text-muted">
+                        {{ opp.university.name }} |
+                        {{ opp.scraped_at|date:"M d, Y" }}
+                    </small>
+
+                </div>
+                {% empty %}
+                <p class="text-center text-muted py-4">No opportunities yet.</p>
+                {% endfor %}
+
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Right Side -->
+    <div class="col-lg-5">
+
+        <!-- Category Count -->
+        <div class="dashboard-card section-card mb-4">
+            <div class="glass-header">
+                <i class="bi bi-tags me-2"></i>By Category
+            </div>
+            <div class="card-body">
+                {% for cat in category_counts %}
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="category-pill">
+                        {{ cat.category|capfirst }}
+                    </span>
+                    <strong>{{ cat.count }}</strong>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center">No data yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+
+        <!-- Logs -->
+        <div class="dashboard-card section-card">
+            <div class="glass-header d-flex justify-content-between">
+                <span><i class="bi bi-journal-text me-2"></i>Recent Logs</span>
+                <a href="{% url 'logs' %}" class="btn btn-light btn-sm">View All</a>
+            </div>
+
+            <div class="card-body">
+                {% for log in recent_logs %}
+                <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                    <div>
+                        <small class="fw-semibold">
+                            {{ log.university.name|truncatechars:25 }}
+                        </small><br>
+                        <small class="text-muted">
+                            {{ log.timestamp|date:"M d, H:i" }}
+                        </small>
+                    </div>
+
+                    <span class="badge
+                        {% if log.status == 'success' %}log-badge-success
+                        {% elif log.status == 'failed' %}log-badge-failed
+                        {% else %}log-badge-other{% endif %}">
+                        {{ log.status }}
+                    </span>
+                </div>
+                {% empty %}
+                <p class="text-center text-muted">No logs yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

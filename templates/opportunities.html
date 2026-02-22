@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+/* ===== Light Sky Blue Theme ===== */
+
+.filter-box {
+    background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+}
+
+.filter-box .form-control,
+.filter-box .form-select {
+    border-radius: 50px;
+}
+
+.btn-filter {
+    background: linear-gradient(90deg, #38bdf8, #0ea5e9);
+    border: none;
+    color: white;
+    border-radius: 50px;
+    padding: 8px 18px;
+    font-weight: 600;
+}
+
+.btn-filter:hover {
+    transform: scale(1.05);
+    box-shadow: 0 10px 20px rgba(14,165,233,0.4);
+}
+
+.result-info {
+    background: #ffffff;
+    padding: 12px 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+}
+
+.opportunity-card {
+    border-radius: 20px;
+    padding: 20px;
+    background: #ffffff;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+    height: 100%;
+}
+
+.opportunity-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+}
+
+.opportunity-card.new {
+    border-left: 6px solid #0ea5e9;
+    background: #f0f9ff;
+}
+
+.category-pill {
+    background: #e0f2fe;
+    color: #0369a1;
+    padding: 4px 10px;
+    border-radius: 50px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.mark-seen-btn {
+    border: none;
+    background: none;
+    color: #6b7280;
+}
+
+.mark-seen-btn:hover {
+    color: #0ea5e9;
+}
+
+.open-btn {
+    border-radius: 50px;
+}
+
+</style>
+
+
+<!-- ===== FILTER SECTION ===== -->
+<div class="filter-box mb-4">
+    <form method="GET" action="{% url 'opportunities' %}">
+        <div class="row g-3 align-items-end">
+
+            <div class="col-md-4">
+                <label class="fw-semibold mb-1">Search</label>
+                <input type="text" name="search"
+                       class="form-control"
+                       placeholder="Search title or description..."
+                       value="{{ search_query }}">
+            </div>
+
+            <div class="col-md-3">
+                <label class="fw-semibold mb-1">University</label>
+                <select name="university" class="form-select">
+                    <option value="">All Universities</option>
+                    {% for uni in all_universities %}
+                    <option value="{{ uni.pk }}"
+                        {% if uni_filter == uni.pk|stringformat:"s" %}selected{% endif %}>
+                        {{ uni.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="fw-semibold mb-1">Category</label>
+                <select name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat }}"
+                        {% if cat_filter == cat %}selected{% endif %}>
+                        {{ cat|capfirst }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-filter me-2">
+                    Filter
+                </button>
+                <a href="{% url 'opportunities' %}" class="btn btn-outline-secondary rounded-pill">
+                    Clear
+                </a>
+            </div>
+
+        </div>
+    </form>
+</div>
+
+
+
+<!-- ===== RESULT INFO ===== -->
+<div class="result-info d-flex justify-content-between align-items-center">
+    <div>
+        Showing <strong>{{ total_count }}</strong> opportunities
+        {% if search_query %} for "<em>{{ search_query }}</em>"{% endif %}
+    </div>
+    <span class="badge bg-primary rounded-pill px-3">{{ total_count }} results</span>
+</div>
+
+
+
+<!-- ===== OPPORTUNITY CARDS ===== -->
+<div class="row g-4">
+
+    {% for opp in opportunities %}
+    <div class="col-md-6 col-lg-4">
+
+        <div class="opportunity-card {% if opp.is_new %}new{% endif %}" id="opp-row-{{ opp.pk }}">
+
+            {% if opp.is_new %}
+            <div class="mb-2">
+                <span class="badge bg-primary" id="badge-{{ opp.pk }}">NEW</span>
+                <button class="mark-seen-btn ms-2"
+                        data-id="{{ opp.pk }}"
+                        title="Mark as seen">
+                    <i class="bi bi-check-circle"></i>
+                </button>
+            </div>
+            {% endif %}
+
+            <h6 class="fw-semibold">
+                {{ opp.title|truncatechars:70 }}
+            </h6>
+
+            {% if opp.description %}
+            <p class="text-muted small">
+                {{ opp.description|truncatechars:100 }}
+            </p>
+            {% endif %}
+
+            <div class="mb-2">
+                <span class="category-pill">
+                    {{ opp.category|capfirst }}
+                </span>
+            </div>
+
+            <small class="text-muted d-block">
+                <i class="bi bi-building me-1"></i>
+                {{ opp.university.name }}
+            </small>
+
+            <small class="text-muted d-block">
+                <i class="bi bi-calendar me-1"></i>
+                {{ opp.date_posted|default:"—" }}
+            </small>
+
+            <small class="text-muted d-block mb-3">
+                <i class="bi bi-clock me-1"></i>
+                {{ opp.scraped_at|date:"M d, Y" }}
+            </small>
+
+            <a href="{{ opp.link }}" target="_blank"
+               class="btn btn-outline-primary btn-sm open-btn">
+                View Opportunity
+            </a>
+
+        </div>
+
+    </div>
+
+    {% empty %}
+    <div class="col-12">
+        <div class="text-center text-muted py-5">
+            <i class="bi bi-search fs-3 d-block mb-2"></i>
+            No opportunities found.
+        </div>
+    </div>
+    {% endfor %}
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_scripts %}
+<script>
+const csrfToken = '{{ csrf_token }}';
+
+document.querySelectorAll('.mark-seen-btn').forEach(btn => {
+    btn.addEventListener('click', function () {
+        const oppId = this.dataset.id;
+        fetch(`/mark-seen/${oppId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken,
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === 'ok') {
+                const badge = document.getElementById(`badge-${oppId}`);
+                const row = document.getElementById(`opp-row-${oppId}`);
+                if (badge) badge.remove();
+                if (row) row.classList.remove('new');
+                this.remove();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

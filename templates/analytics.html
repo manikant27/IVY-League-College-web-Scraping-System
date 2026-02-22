@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+/* ===== Soft Sky Blue Theme ===== */
+
+.analytics-wrapper {
+    background: linear-gradient(135deg, #eaf6ff, #f3fbff);
+    padding: 25px;
+    border-radius: 20px;
+}
+
+.stats-card {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 25px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.05);
+    transition: 0.3s ease;
+}
+
+.stats-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+}
+
+.stat-number {
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.stat-label {
+    font-size: 14px;
+    color: #6b7280;
+}
+
+.chart-card {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.05);
+}
+
+.chart-title {
+    font-weight: 600;
+    margin-bottom: 15px;
+    color: #0284c7;
+}
+
+.breakdown-table {
+    background: #ffffff;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.05);
+}
+
+.breakdown-table thead {
+    background: #e0f2fe;
+}
+
+.breakdown-table tbody tr:hover {
+    background: #f0f9ff;
+}
+
+.badge-soft-blue {
+    background: #0ea5e9;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 50px;
+}
+
+</style>
+
+
+<div class="analytics-wrapper">
+
+    <!-- ===== STATS ===== -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-3 col-sm-6">
+            <div class="stats-card text-center">
+                <div class="stat-number text-primary">{{ total_opps }}</div>
+                <div class="stat-label">Total Opportunities</div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="stats-card text-center">
+                <div class="stat-number text-danger">{{ new_opps }}</div>
+                <div class="stat-label">Unread (New)</div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="stats-card text-center">
+                <div class="stat-number text-success">{{ total_unis }}</div>
+                <div class="stat-label">Universities</div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="stats-card text-center">
+                <div class="stat-number text-secondary">{{ total_logs }}</div>
+                <div class="stat-label">Scrape Logs</div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- ===== CHARTS ===== -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-8">
+            <div class="chart-card">
+                <div class="chart-title">
+                    Opportunities Added (Last 7 Days)
+                </div>
+                <canvas id="weeklyChart" height="100"></canvas>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="chart-card text-center">
+                <div class="chart-title">
+                    By Category
+                </div>
+                <canvas id="categoryChart" height="200"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- ===== BOTTOM ===== -->
+    <div class="row g-4">
+
+        <div class="col-lg-7">
+            <div class="chart-card">
+                <div class="chart-title">
+                    Opportunities per University
+                </div>
+                <canvas id="universityChart" height="120"></canvas>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="breakdown-table">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>University</th>
+                            <th class="text-end">Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for uni in per_university %}
+                        <tr>
+                            <td>{{ uni.name }}</td>
+                            <td class="text-end">
+                                <span class="badge-soft-blue">
+                                    {{ uni.opp_count }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+
+{% block extra_scripts %}
+<script>
+const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+new Chart(weeklyCtx, {
+    type: 'line',
+    data: {
+        labels: {{ chart_labels|safe }},
+        datasets: [{
+            label: 'New Opportunities',
+            data: {{ chart_data|safe }},
+            borderColor: '#0ea5e9',
+            backgroundColor: 'rgba(14,165,233,0.2)',
+            tension: 0.4,
+            fill: true,
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+    }
+});
+
+const catCtx = document.getElementById('categoryChart').getContext('2d');
+new Chart(catCtx, {
+    type: 'doughnut',
+    data: {
+        labels: {{ cat_labels|safe }},
+        datasets: [{
+            data: {{ cat_data|safe }},
+            backgroundColor: [
+                '#0ea5e9', '#38bdf8', '#7dd3fc', '#0284c7', '#0369a1'
+            ],
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom' } }
+    }
+});
+
+const uniCtx = document.getElementById('universityChart').getContext('2d');
+new Chart(uniCtx, {
+    type: 'bar',
+    data: {
+        labels: {{ uni_labels|safe }},
+        datasets: [{
+            label: 'Opportunities',
+            data: {{ uni_data|safe }},
+            backgroundColor: '#38bdf8'
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+    }
+});
+</script>
+{% endblock %}
